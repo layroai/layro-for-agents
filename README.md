@@ -40,6 +40,8 @@ claude mcp add --transport http --scope user layro https://app.layro.ai/api/mcp 
   --header "Authorization: Bearer $LAYRO_TOKEN"
 ```
 
+In the [MCP Registry](https://registry.modelcontextprotocol.io) the server is `io.github.layroai/layro`.
+
 ## Set up, once
 
 1. **Make an account** at [layro.ai](https://layro.ai).
@@ -59,6 +61,14 @@ Your agent checks all of this itself and tells you which step is missing.
 In your agent:
 
 > Find footage for `voiceover.mp3` and give me the Premiere project.
+
+Or step by step:
+
+> What would footage for `narration.wav` cost in Layro? Don't order yet.
+
+> Order it without the framing, and unpack the archive into `./edit` when it's ready.
+
+> Where is my Layro order? Download it if it's done.
 
 It sends the file, tells you the price in credits, and waits for your yes. The order takes minutes — longer for a longer recording — and the agent follows it and downloads the zip.
 
