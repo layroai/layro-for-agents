@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.layroai/layro",
+  "title": "Layro",
+  "description": "Footage for your voiceover: a Premiere Pro project with a shot found for every scene.",
+  "repository": {
+    "url": "https://github.com/layroai/layro-for-agents",
+    "source": "github"
+  },
+  "websiteUrl": "https://layro.ai/developers/mcp",
+  "version": "0.1.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://app.layro.ai/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "The word Bearer, a space, and a Layro access token (in Layro: Account settings, Integrations, New token).",
+          "value": "Bearer {layro_token}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "layro_token": {
+              "description": "A Layro access token. It starts with layro_pat_.",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
