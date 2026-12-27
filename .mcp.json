@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "layro": {
+      "type": "http",
+      "url": "https://app.layro.ai/api/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LAYRO_TOKEN}"
+      }
+    }
+  }
+}

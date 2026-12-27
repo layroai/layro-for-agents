@@ -1,0 +1,21 @@
+{
+  "name": "layro",
+  "description": "Footage for your voiceover as an edited Premiere Pro project \u2014 from your agent. A skill and the Layro MCP server.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Layro",
+    "url": "https://layro.ai"
+  },
+  "homepage": "https://layro.ai/developers",
+  "privacyPolicyUrl": "https://layro.ai/privacy",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "premiere-pro",
+    "b-roll",
+    "footage",
+    "voiceover",
+    "faceless",
+    "mcp"
+  ]
+}

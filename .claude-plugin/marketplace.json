@@ -1,0 +1,15 @@
+{
+  "name": "layro",
+  "description": "Layro for agents: footage for a voiceover as an edited Premiere Pro project.",
+  "owner": {
+    "name": "Layro",
+    "url": "https://layro.ai"
+  },
+  "plugins": [
+    {
+      "name": "layro",
+      "source": "./",
+      "description": "Footage for your voiceover as an edited Premiere Pro project — from your agent."
+    }
+  ]
+}
