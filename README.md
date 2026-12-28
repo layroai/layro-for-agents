@@ -19,6 +19,8 @@ A zip with:
 
 Horizontal video, narration in English or Russian. The footage Layro finds belongs to its owners: using it rightly is yours to answer for.
 
+**Open one before you pay.** Three finished archives, each two to three minutes of narration, are free to download on the [order page](https://layro.ai/autosearch#order-samples) — no account needed. It is the same folder an order hands over.
+
 ## Install
 
 **As a skill** (Claude Code, Cursor, Codex, and other agents that read skills):
@@ -88,6 +90,8 @@ The same thing as one script — [`examples/order.sh`](examples/order.sh) (curl 
 ```bash
 ./examples/order.sh voiceover.mp3
 ```
+
+**In n8n** — a ready workflow, [`examples/n8n`](examples/n8n): a form takes the voiceover and the most credits the order may spend, and the workflow ends with the link to the archive.
 
 Or call the HTTP API yourself: three calls and a download. The full reference, with Python, webhooks and every other tool (a script from a topic, a voiceover, a whole video), is at [layro.ai/developers](https://layro.ai/developers).
 

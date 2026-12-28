@@ -1,0 +1,370 @@
+{
+  "name": "Layro: footage for a voiceover",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Footage for a voiceover, with Layro\n\nSend a voiceover through the form. Layro cuts it into scenes, finds a shot for every scene and packs a Premiere Pro project. This workflow sends the file, checks the price against your ceiling, places the order, follows it, and ends with the download link.\n\n**Set up, once**\n1. In Layro: top up a balance, make an access token, and confirm that you use only material you have the right to (Account settings → Integrations).\n2. Here: Credentials → new **Bearer Auth** → paste the token (`layro_pat_…`). Choose it in the four HTTP nodes.\n3. Activate the workflow and open the form's Production URL.\n\n**An order spends credits.** It is placed only when the price is within the number you type in the form.\n\n**Limits.** Spoken narration in English or Russian, 20 seconds to 60 minutes, up to 95 MB. One order of an account runs at a time. The workflow hands over a link to the archive, not the file.",
+        "height": 520,
+        "width": 420
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a01",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-520, -140]
+    },
+    {
+      "parameters": {
+        "formTitle": "Footage for a voiceover",
+        "formDescription": "Send a finished narration in English or Russian: MP3, M4A, WAV, or a video with sound, 20 seconds to 60 minutes, up to 95 MB. The order is placed only if its price is within the number of credits you type below.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Voiceover",
+              "fieldType": "file",
+              "multipleFiles": false,
+              "acceptFileTypes": ".mp3,.m4a,.wav,.mp4,.mov",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Most credits to spend",
+              "fieldType": "number",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "layro-footage"
+        }
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a02",
+      "name": "Voiceover form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [-40, 0],
+      "webhookId": "3f6f6f0e-8d0a-4f0c-9d55-1b7b7a5c0a02"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.layro.ai/api/v1/recordings",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $binary.Voiceover.fileName }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "Voiceover",
+        "options": {}
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a03",
+      "name": "Send the recording",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [180, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.layro.ai/api/v1/tools/recording_price",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ recording: $json.data.recording }) }}",
+        "options": {}
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a04",
+      "name": "Price it",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [400, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1f0c7d2-0001-4a5b-8c11-000000000001",
+              "leftValue": "={{ $json.data.short }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "a1f0c7d2-0001-4a5b-8c11-000000000002",
+              "leftValue": "={{ $json.data.price }}",
+              "rightValue": "={{ $('Voiceover form').first().json['Most credits to spend'] }}",
+              "operator": {
+                "type": "number",
+                "operation": "lte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a05",
+      "name": "Covered and within the ceiling?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [620, 0]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ $json.data.short > 0 ? 'Nothing was ordered: the balance is ' + $json.data.short + ' credits short of the price (' + $json.data.price + '). ' + ($json.data.top_up || '') : 'Nothing was ordered: the price is ' + $json.data.price + ' credits, more than the ' + $('Voiceover form').first().json['Most credits to spend'] + ' you allowed.' }}"
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a06",
+      "name": "Not ordered",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [840, 200]
+    },
+    {
+      "parameters": {
+        "content": "**This node spends credits.** The price is charged in full only when the archive is ready. `request_id` makes a repeated call start nothing twice.",
+        "height": 260,
+        "width": 220,
+        "color": 3
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a07",
+      "name": "Paid step",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [780, -160]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.layro.ai/api/v1/tools/recording_order",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ recording: $json.data.recording, request_id: 'n8n-' + $json.data.recording + '-' + $execution.id }) }}",
+        "options": {}
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a08",
+      "name": "Place the order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [840, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://app.layro.ai/api/v1/tools/project_status",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ id: $('Place the order').first().json.data.id, wait_seconds: 45 }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a09",
+      "name": "Follow the order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1080, 0]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1f0c7d2-0001-4a5b-8c11-000000000003",
+              "leftValue": "={{ ['running', 'waiting'].includes($json.data.state) && !$json.data.needs_person }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a10",
+      "name": "Still working?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1300, 0]
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a11",
+      "name": "A moment",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [1300, -200],
+      "webhookId": "3f6f6f0e-8d0a-4f0c-9d55-1b7b7a5c0a11"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1f0c7d2-0001-4a5b-8c11-000000000004",
+              "leftValue": "={{ $json.data.state }}",
+              "rightValue": "done",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a12",
+      "name": "Done?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1520, 100]
+    },
+    {
+      "parameters": {
+        "errorMessage": "={{ 'The order ended as ' + $json.data.state + '. ' + ($json.data.line || '') + ' Next: ' + ($json.data.next || 'open the project in Layro — ' + $json.data.open_url) }}"
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a13",
+      "name": "Needs a person",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "position": [1740, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b2e1d8e3-0002-4b6c-9d22-000000000001",
+              "name": "project",
+              "value": "={{ $('Place the order').first().json.data.id }}",
+              "type": "string"
+            },
+            {
+              "id": "b2e1d8e3-0002-4b6c-9d22-000000000002",
+              "name": "price_credits",
+              "value": "={{ $('Price it').first().json.data.price }}",
+              "type": "number"
+            },
+            {
+              "id": "b2e1d8e3-0002-4b6c-9d22-000000000003",
+              "name": "download_url",
+              "value": "={{ $json.data.downloads.find(d => d.kind === 'premiere').url }}",
+              "type": "string"
+            },
+            {
+              "id": "b2e1d8e3-0002-4b6c-9d22-000000000004",
+              "name": "link_expires_at",
+              "value": "={{ $json.data.downloads.find(d => d.kind === 'premiere').expires_at }}",
+              "type": "string"
+            },
+            {
+              "id": "b2e1d8e3-0002-4b6c-9d22-000000000005",
+              "name": "open_in_layro",
+              "value": "={{ $json.data.open_url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a14",
+      "name": "The archive is ready",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1740, 0]
+    },
+    {
+      "parameters": {
+        "content": "## What next\n\n`download_url` is the zip: the Premiere Pro project, the shot files, `edit.json`, `AGENTS.md`, `Sources.txt`. The link is signed and lives about an hour — **Follow the order** gives a fresh one any time.\n\nConnect what should get it: an email, a chat message, a row in a sheet.\n\nThe archive is hundreds of megabytes. To fetch it inside n8n, add an HTTP Request node with Response Format **File** — on a self-hosted n8n that keeps binary data on disk (`N8N_DEFAULT_BINARY_DATA_MODE=filesystem`).",
+        "height": 340,
+        "width": 380
+      },
+      "id": "5d0f0b6e-3c0b-4c57-9a4e-6a2f4f1f0a15",
+      "name": "What next",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [1960, -140]
+    }
+  ],
+  "connections": {
+    "Voiceover form": {
+      "main": [[{ "node": "Send the recording", "type": "main", "index": 0 }]]
+    },
+    "Send the recording": {
+      "main": [[{ "node": "Price it", "type": "main", "index": 0 }]]
+    },
+    "Price it": {
+      "main": [[{ "node": "Covered and within the ceiling?", "type": "main", "index": 0 }]]
+    },
+    "Covered and within the ceiling?": {
+      "main": [
+        [{ "node": "Place the order", "type": "main", "index": 0 }],
+        [{ "node": "Not ordered", "type": "main", "index": 0 }]
+      ]
+    },
+    "Place the order": {
+      "main": [[{ "node": "Follow the order", "type": "main", "index": 0 }]]
+    },
+    "Follow the order": {
+      "main": [[{ "node": "Still working?", "type": "main", "index": 0 }]]
+    },
+    "Still working?": {
+      "main": [
+        [{ "node": "A moment", "type": "main", "index": 0 }],
+        [{ "node": "Done?", "type": "main", "index": 0 }]
+      ]
+    },
+    "A moment": {
+      "main": [[{ "node": "Follow the order", "type": "main", "index": 0 }]]
+    },
+    "Done?": {
+      "main": [
+        [{ "node": "The archive is ready", "type": "main", "index": 0 }],
+        [{ "node": "Needs a person", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
