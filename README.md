@@ -2,6 +2,8 @@
 
 Give your agent a voiceover. Get back an edited Premiere Pro project with footage found for every scene.
 
+[![skills.sh](https://skills.sh/b/layroai/layro-for-agents)](https://skills.sh/layroai/layro-for-agents) [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/layroai/layro-for-agents)
+
 [Layro](https://layro.ai) cuts a narration into scenes, finds a shot — a clip or an image — for each one, frames it, and packs a `.prproj` with everything on the timeline under your voice. This repository lets Claude Code, Cursor, Codex or any agent that reads skills do that for you from the terminal: you say "find footage for `voiceover.mp3`", the agent tells you the price, you say yes, and a zip lands in your folder.
 
 We make Layro. It is a paid service; this repository is free and MIT-licensed.
