@@ -101,6 +101,10 @@ Or call the HTTP API yourself: three calls and a download. The full reference, w
 
 The API is plain HTTPS with a bearer token, an OpenAPI document at `https://app.layro.ai/api/v1/openapi.json`, idempotent starts (`request_id`), and signed webhooks when an order ends — enough to put it behind your own product or an n8n / Make flow. Write to support@layro.ai if you need volume.
 
+## More from us
+
+[mic-voice-chain](https://github.com/layroai/mic-voice-chain) — a free skill that has Claude set up real-time voice processing for a Windows microphone: noise suppression, a gate, a compressor and a limiter, in every app that records from it.
+
 ## Questions
 
 Open an issue here, or write to support@layro.ai.
